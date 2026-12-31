@@ -26,8 +26,14 @@ The site uses Google Fonts when available and falls back to local fonts otherwis
 
 Edit the `lessons` array in `app.js` to update lesson content or quiz questions. The home, curriculum, lesson, and capstone views are rendered in the browser. The capstone is a project guide, not an included working AI assistant.
 
+## Certificate and badge
+
+After marking all nine lessons complete, learners can take a five-question final assessment. A score of at least four correct unlocks a printable certificate and a downloadable SVG badge; the assessment can be retried. The browser's print dialog can save the certificate as a PDF.
+
+These are **self-reported, unverified achievements**, not accredited credentials. The site does not independently verify identity, lesson completion, assessment results, or the capstone. The entered certificate name is not saved by the site.
+
 ## Progress and deployment
 
-Completed lessons are stored in the browser's local storage when available. Progress is specific to the browser and site origin, is not synchronized between devices, and may be lost if site data is cleared.
+Completed lessons and the assessment pass date are stored in the browser's local storage when available. Progress is specific to the browser and site origin, is not synchronized between devices, and may be lost if site data is cleared. If storage is unavailable, progress lasts only until the page is reloaded.
 
 The site is hosted with GitHub Pages from the `main` branch. Changes pushed to `main` are published after the Pages deployment completes.

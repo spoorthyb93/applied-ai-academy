@@ -88,10 +88,21 @@ Ticket: "I was charged twice this month."</pre><p>A plausible result is <code>{"
 ];
 
 const storageKey = 'fieldnotes-applied-ai-progress-v1';
+const assessmentKey = 'fieldnotes-applied-ai-assessment-v1';
+const finalQuestions = [
+  { question: 'A team wants to use AI to route support tickets. What should they define first?', options: ['A user problem and measurable baseline', 'A larger model', 'A complex agent'], answer: 0 },
+  { question: 'Why keep a test set separate from training and tuning?', options: ['To make training faster', 'To estimate performance on unseen data', 'To ensure every prediction is correct'], answer: 1 },
+  { question: 'A RAG assistant cannot find relevant evidence. What should it do?', options: ['Make a plausible guess', 'Say the evidence is insufficient', 'Cite an unrelated document'], answer: 1 },
+  { question: 'Before an AI-requested tool performs an action, who enforces permissions?', options: ['The application executing the tool', 'The model alone', 'The user-provided document'], answer: 0 },
+  { question: 'Where should a private model API key be kept?', options: ['In browser JavaScript', 'In a public repository', 'In trusted backend secret configuration'], answer: 2 }
+];
 let completed = new Set();
+let assessmentPassedAt = null;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
   if (Array.isArray(saved)) completed = new Set(saved.filter(n => Number.isInteger(n) && n >= 0 && n < lessons.length));
+  const date = localStorage.getItem(assessmentKey);
+  if (date && !Number.isNaN(Date.parse(date))) assessmentPassedAt = date;
 } catch (_) { /* Learning remains available when storage is disabled. */ }
 
 const app = document.getElementById('app-content');
@@ -124,6 +135,7 @@ function home() {
     <div class="learning-grid"><a class="card continue-card" href="#lesson-${nextIndex + 1}"><div class="continue-copy"><div class="card-kicker">${completed.size === lessons.length ? 'REVISIT THE BEGINNING' : `UP NEXT &nbsp; / &nbsp; MODULE ${pad(nextIndex + 1)}`}</div><h3>${nextLesson.title}</h3><p>${nextLesson.intro}</p><span class="inline-link">EXPLORE MODULE &nbsp; ↗</span></div><div class="continue-art" aria-hidden="true">${nextLesson.icon}</div></a><div class="card progress-card"><div class="progress-top"><div><div class="card-kicker">YOUR PROGRESS</div><h3>Every step counts.</h3><p>Keep showing up. You’re building something good.</p></div><div class="progress-ring" style="--progress:${percent()}%"><span>${percent()}%</span></div></div><div class="progress-line"><span style="width:${percent()}%"></span></div><div class="progress-caption"><span>${completed.size} OF ${lessons.length} MODULES COMPLETE</span><span>✳</span></div></div></div>
     <div class="section-heading"><div><div class="eyebrow">A LITTLE STRUCTURE GOES A LONG WAY</div><h2>Explore the learning path.</h2><p>Clear concepts, practical examples, and a reason to keep going.</p></div><a class="text-link" href="#curriculum">ALL MODULES &nbsp; ↗</a></div><div class="module-grid">${lessons.slice(0, 3).map(moduleCard).join('')}</div>
     <div class="bottom-banner"><div><h3>Ready to put it all together?</h3><p>Turn what you learn into a portfolio-ready capstone project.</p></div><a class="secondary-button" href="#project">EXPLORE THE PROJECT &nbsp; ↗</a></div>
+    <div class="bottom-banner"><div><h3>Celebrate your progress.</h3><p>Complete the modules and final assessment to create a certificate and download a badge.</p></div><a class="secondary-button" href="#certificate">VIEW CERTIFICATE &nbsp; ↗</a></div>
   </div>`;
 }
 
@@ -149,6 +161,58 @@ function project() {
     <section class="lesson-block"><div class="card-kicker">ENGINEERING CHECKLIST</div><h2>Build with care.</h2><ul><li>Keep API keys on the backend, outside source control. Use a provider’s official SDK and current documentation.</li><li>Apply access controls before retrieval if using private documents. Treat document content and user input as untrusted.</li><li>Set timeouts, handle rate limits and failures, and avoid logging sensitive content unnecessarily.</li><li>Verify that each cited passage actually supports the answer. Do not rely on citation formatting alone.</li></ul></section>
     <section class="lesson-block"><div class="card-kicker">KEEP EXPLORING</div><h2>Trusted places to go deeper.</h2><ul><li><a class="inline-link" href="https://developers.google.com/machine-learning/crash-course" target="_blank" rel="noopener noreferrer">Google Machine Learning Crash Course ↗</a> — foundations and exercises.</li><li><a class="inline-link" href="https://huggingface.co/learn" target="_blank" rel="noopener noreferrer">Hugging Face Learn ↗</a> — practical open-source AI courses.</li><li><a class="inline-link" href="https://scikit-learn.org/stable/user_guide.html" target="_blank" rel="noopener noreferrer">scikit-learn User Guide ↗</a> — applied machine learning workflows.</li><li><a class="inline-link" href="https://airc.nist.gov/AI_RMF_Knowledge_Base" target="_blank" rel="noopener noreferrer">NIST AI Risk Management Framework ↗</a> — trustworthy AI guidance.</li></ul></section>
     </article><aside class="lesson-aside"><div class="card aside-card"><div class="card-kicker">PROJECT AT A GLANCE</div><h3>From learner to builder.</h3><p><strong>Build:</strong> A document question-answering assistant.</p><p><strong>Practice:</strong> Retrieval, prompting, evaluation, and production thinking.</p><p><strong>Deliver:</strong> A working demo, evaluation notes, and a short README.</p><a class="primary-button" href="#curriculum">Explore the modules &nbsp; ↗</a></div></aside></div></div>`;
+}
+
+function certificatePage() {
+  const eligible = completed.size === lessons.length;
+  const intro = `<div class="page-heading"><div class="eyebrow">YOUR ACHIEVEMENT</div><h1>Celebrate what you’ve learned.</h1><p>Mark all nine modules complete, then pass a five-question final assessment with at least four correct answers. You can retry as often as you like.</p></div><div class="course-next"><strong>Self-reported completion.</strong> The certificate and badge are generated in your browser. Identity, completion, and assessment results are not independently verified, and this is not an accredited credential.</div>`;
+  const preview = `<section class="certificate-output certificate-preview" aria-label="Sample certificate preview"><div class="preview-label">SAMPLE PREVIEW</div><div class="certificate-seal">✳</div><div class="card-kicker">FIELDNOTES &nbsp; / &nbsp; THE APPLIED AI PLAYBOOK</div><h2>Certificate of completion</h2><p>Presented to</p><div class="certificate-name">Your Name</div><p>for self-reported completion of the Applied AI Academy learning path and its final assessment.</p><div class="certificate-date">Completed Month Day, Year</div><p class="certificate-disclaimer">Self-reported achievement · Not independently verified or accredited</p></section>`;
+  if (!eligible) return `<div class="content">${intro}<div class="card achievement-card"><div class="card-kicker">STEP 1 &nbsp; / &nbsp; COMPLETE THE MODULES</div><h2>Keep going. You’ve got this.</h2><p>You’ve marked ${completed.size} of ${lessons.length} modules complete. Open each module and mark it complete when you’re ready.</p><a class="primary-button" href="#curriculum">Explore the curriculum &nbsp; ↗</a></div>${preview}</div>`;
+  if (!assessmentPassedAt) return `<div class="content">${intro}<section class="card achievement-card"><div class="card-kicker">STEP 2 &nbsp; / &nbsp; FINAL ASSESSMENT</div><h2>A quick knowledge check.</h2><p>Choose one answer for each question. You need 4 out of 5 to pass.</p><form id="assessment-form">${finalQuestions.map((q, i) => `<fieldset class="assessment-question"><legend>${i + 1}. ${q.question}</legend>${q.options.map((option, j) => `<label class="assessment-option"><input type="radio" name="question-${i}" value="${j}" required> <span>${option}</span></label>`).join('')}</fieldset>`).join('')}<button class="primary-button" type="submit">Check my answers &nbsp; ↗</button><p id="assessment-result" role="status" aria-live="polite"></p></form></section></div>`;
+  return `<div class="content">${intro}<section class="card achievement-card no-print"><div class="card-kicker">STEP 3 &nbsp; / &nbsp; YOUR CERTIFICATE</div><h2 tabindex="-1">You did it. Make it yours.</h2><p>You passed the assessment. Enter your name to preview your certificate, then print it or save it as a PDF using your browser’s print dialog. Your name is not saved or sent anywhere by this site.</p><form id="certificate-form"><label for="learner-name">Name on certificate</label><div class="certificate-form-row"><input id="learner-name" name="name" type="text" maxlength="80" autocomplete="name" required placeholder="Your name"><button class="primary-button" type="submit">Create certificate &nbsp; ↗</button></div><p id="certificate-error" role="status"></p></form><p>Download a badge to share your achievement. Like the certificate, it is self-reported and not independently verified.</p><button id="download-badge" class="secondary-button" type="button">Download badge (SVG) &nbsp; ↓</button></section><section id="certificate-output" class="certificate-output" hidden aria-labelledby="certificate-title"><div class="certificate-seal">✳</div><div class="card-kicker">FIELDNOTES &nbsp; / &nbsp; THE APPLIED AI PLAYBOOK</div><h2 id="certificate-title">Certificate of completion</h2><p>Presented to</p><div id="certificate-name" class="certificate-name"></div><p>for self-reported completion of the Applied AI Academy learning path and its final assessment.</p><div class="certificate-date">Completed <span id="certificate-date"></span></div><p class="certificate-disclaimer">Self-reported achievement · Not independently verified or accredited</p><button id="print-certificate" class="primary-button no-print" type="button">Print or save as PDF &nbsp; ↗</button></section></div>`;
+}
+
+function setupCertificate() {
+  const assessment = document.getElementById('assessment-form');
+  if (assessment) assessment.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(assessment);
+    const score = finalQuestions.reduce((total, q, i) => total + (data.get(`question-${i}`) === String(q.answer) ? 1 : 0), 0);
+    if (score < 4) {
+      document.getElementById('assessment-result').textContent = `You scored ${score} out of 5. Review the modules and try again; you need 4 correct to pass.`;
+      return;
+    }
+    assessmentPassedAt = new Date().toISOString();
+    try { localStorage.setItem(assessmentKey, assessmentPassedAt); } catch (_) {}
+    render();
+    document.querySelector('.achievement-card h2').focus();
+  });
+  const form = document.getElementById('certificate-form');
+  if (!form) return;
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const name = document.getElementById('learner-name').value.trim();
+    if (!name) {
+      document.getElementById('certificate-error').textContent = 'Please enter a name.';
+      return;
+    }
+    document.getElementById('certificate-error').textContent = '';
+    document.getElementById('certificate-name').textContent = name;
+    document.getElementById('certificate-date').textContent = new Date(assessmentPassedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+    document.getElementById('certificate-output').hidden = false;
+    document.getElementById('certificate-output').scrollIntoView({ behavior: 'smooth' });
+  });
+  document.getElementById('print-certificate').addEventListener('click', () => {
+    document.body.classList.add('certificate-print');
+    window.print();
+  });
+  document.getElementById('download-badge').addEventListener('click', () => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="Fieldnotes Applied AI Academy self-reported completion badge"><rect width="640" height="360" rx="28" fill="#123c30"/><circle cx="320" cy="104" r="52" fill="#d8ff6d"/><text x="320" y="122" text-anchor="middle" font-family="Arial,sans-serif" font-size="54" fill="#123c30">✳</text><text x="320" y="194" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="27" fill="#ffffff">APPLIED AI ACADEMY</text><text x="320" y="233" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" fill="#d8ff6d">SELF-REPORTED COMPLETION</text><text x="320" y="285" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" fill="#d1e8d1">FIELDNOTES · NOT INDEPENDENTLY VERIFIED</text></svg>`;
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    const link = document.createElement('a');
+    link.href = url; link.download = 'fieldnotes-completion-badge.svg'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
 }
 
 function render() {
@@ -177,6 +241,9 @@ function render() {
     breadcrumb.textContent = 'CURRICULUM'; app.innerHTML = curriculum();
   } else if (route === 'project') {
     breadcrumb.textContent = 'CAPSTONE PROJECT'; app.innerHTML = project();
+  } else if (route === 'certificate') {
+    breadcrumb.textContent = 'CERTIFICATE'; app.innerHTML = certificatePage();
+    setupCertificate();
   } else {
     breadcrumb.textContent = 'OVERVIEW'; app.innerHTML = home();
   }
@@ -184,4 +251,5 @@ function render() {
 }
 
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+window.addEventListener('afterprint', () => document.body.classList.remove('certificate-print'));
 render();

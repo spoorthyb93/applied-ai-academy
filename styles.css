@@ -75,3 +75,26 @@ body{font-size:15px}
 .course-fit-card p,.course-next{color:#304b3b;font-size:14px;line-height:1.7;margin:0}
 .course-next{margin-top:14px;padding:17px 20px;background:#e5f6db;border-left:3px solid #31945b;border-radius:0 5px 5px 0}
 @media(max-width:760px){.course-fit-grid{grid-template-columns:1fr}}
+.achievement-card{margin-top:22px;padding:28px;max-width:900px}
+.achievement-card h2{font:400 27px var(--serif);margin:12px 0}
+.achievement-card p{color:#304b3b;font-size:14px;line-height:1.7}
+.assessment-question{border:0;border-top:1px solid var(--line);margin:24px 0 0;padding:20px 0 0}
+.assessment-question legend{padding:0 10px 0 0;font-weight:700;line-height:1.5}
+.assessment-option{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;margin:8px 0;border:1px solid #cfe0d2;border-radius:5px;color:#294b37;line-height:1.5;cursor:pointer}
+.assessment-option:hover{background:#e5f6db}
+.assessment-option input{margin-top:4px;accent-color:#08623d}
+#assessment-form button{margin-top:20px}
+#assessment-result,#certificate-error{color:#8a3528;font-weight:700}
+.certificate-form-row{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+.certificate-form-row input{min-width:220px;flex:1;padding:12px;border:1px solid #9bb9a4;border-radius:4px;font:inherit;color:var(--ink)}
+.certificate-output{position:relative;background:#fffef8;border:2px solid #4f966b;outline:1px solid #acd9a5;outline-offset:-12px;border-radius:8px;margin:24px auto 0;padding:48px 45px;text-align:center;max-width:900px;box-shadow:0 10px 30px #1d603b12}
+.certificate-output[hidden]{display:none}
+.certificate-output h2{font:400 clamp(30px,5vw,47px) var(--serif);margin:16px 0}
+.certificate-output p{color:#405e4b;line-height:1.7;max-width:570px;margin:12px auto}
+.certificate-seal{font-size:52px;color:#188856;line-height:1;margin-bottom:12px}
+.certificate-name{font:italic 400 clamp(28px,4vw,40px) var(--serif);color:#176747;overflow-wrap:anywhere;border-bottom:1px solid #a9cbb2;display:inline-block;min-width:45%;padding:5px 15px}
+.certificate-date{font-weight:700;color:#315b40;margin:20px 0}
+.certificate-output .certificate-disclaimer{font-size:11px;color:#536e5e;margin:20px auto}
+.preview-label{display:inline-block;background:#ffedc5;color:#694300;padding:6px 10px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:1px;margin-bottom:18px}
+@media(max-width:480px){.achievement-card{padding:20px}.certificate-output{padding:35px 22px}.certificate-form-row input{min-width:0;width:100%}}
+@media print{body.certificate-print *{visibility:hidden}body.certificate-print #certificate-output,body.certificate-print #certificate-output *{visibility:visible}body.certificate-print #certificate-output{position:absolute;inset:0;margin:0;max-width:none;box-shadow:none}body.certificate-print #certificate-output .no-print{display:none}@page{margin:12mm}}
