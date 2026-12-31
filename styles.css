@@ -9,6 +9,7 @@
 
 /* A brighter palette and stronger type contrast throughout the learning space. */
 :root{--ink:#172e29;--muted:#435d52;--line:#cbded2;--paper:#f6faf3;--green:#145b47;--lime:#d8ff6d}
+.brand-name{font-size:18px;letter-spacing:-.7px;white-space:nowrap}
 body{font-size:15px}
 .sidebar{background:#123c30;color:#f0faef}
 .brand small,.sidebar-label,.sidebar-label span,.sidebar-footer{color:#c3dfca}

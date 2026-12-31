@@ -1,4 +1,4 @@
-# Fieldnotes: Applied AI Academy
+# Applied AI lab
 
 A self-paced introduction to applied AI, with nine lessons, practical examples, knowledge checks, and a guided capstone.
 
